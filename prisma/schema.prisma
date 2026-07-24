@@ -1,0 +1,221 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  EDITOR
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  QUALIFIED
+  PROPOSAL
+  CLOSED_WON
+  CLOSED_LOST
+}
+
+enum InvoiceStatus {
+  DRAFT
+  SENT
+  PAID
+  OVERDUE
+}
+
+enum ApplicationStatus {
+  PENDING
+  REVIEWING
+  ACCEPTED
+  REJECTED
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String?
+  name      String?
+  image     String?
+  role      Role     @default(EDITOR)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Lead {
+  id        String     @id @default(cuid())
+  name      String
+  email     String
+  phone     String?
+  company   String?
+  service   String
+  budget    String?
+  timeline  String?
+  message   String     @db.Text
+  status    LeadStatus @default(NEW)
+  source    String?    @default("website")
+  notes     String?    @db.Text
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
+
+model Project {
+  id          String   @id @default(cuid())
+  title       String
+  slug        String   @unique
+  description String   @db.Text
+  challenge   String?  @db.Text
+  solution    String?  @db.Text
+  results     String?  @db.Text
+  client      String?
+  timeline    String?
+  liveUrl     String?
+  githubUrl   String?
+  coverImage  String?
+  images      String[]
+  category    String
+  tags        String[]
+  technologies String[]
+  featured    Boolean  @default(false)
+  order       Int      @default(0)
+  published   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model BlogPost {
+  id              String    @id @default(cuid())
+  title           String
+  slug            String    @unique
+  content         String    @db.Text
+  excerpt         String?   @db.Text
+  coverImage      String?
+  category        String?
+  tags            String[]
+  author          String    @default("Logitrix Solutions")
+  published       Boolean   @default(false)
+  scheduledAt     DateTime?
+  metaTitle       String?
+  metaDescription String?
+  views           Int       @default(0)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+model Service {
+  id            String   @id @default(cuid())
+  name          String
+  slug          String   @unique
+  description   String   @db.Text
+  features      String[]
+  technologies  String[]
+  startingPrice String?
+  icon          String?
+  order         Int      @default(0)
+  active        Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model Testimonial {
+  id         String   @id @default(cuid())
+  clientName String
+  clientRole String?
+  company    String?
+  avatar     String?
+  rating     Int      @default(5)
+  content    String   @db.Text
+  videoUrl   String?
+  service    String?
+  published  Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model CaseStudy {
+  id           String   @id @default(cuid())
+  title        String
+  slug         String   @unique
+  client       String
+  industry     String
+  challenge    String   @db.Text
+  solution     String   @db.Text
+  results      String   @db.Text
+  images       String[]
+  technologies String[]
+  published    Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Career {
+  id               String        @id @default(cuid())
+  title            String
+  department       String
+  type             String
+  location         String        @default("Remote, Pakistan")
+  salaryRange      String?
+  description      String        @db.Text
+  requirements     String[]
+  responsibilities String[]
+  active           Boolean       @default(true)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  applications     Application[]
+}
+
+model Application {
+  id           String            @id @default(cuid())
+  careerId     String
+  career       Career            @relation(fields: [careerId], references: [id])
+  name         String
+  email        String
+  phone        String?
+  portfolioUrl String?
+  resumeUrl    String?
+  message      String?           @db.Text
+  status       ApplicationStatus @default(PENDING)
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+}
+
+model Newsletter {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  subscribedAt DateTime @default(now())
+  active       Boolean  @default(true)
+}
+
+model Analytics {
+  id      String   @id @default(cuid())
+  page    String
+  views   Int      @default(1)
+  date    DateTime @default(now())
+  device  String?
+  country String?
+}
+
+model Invoice {
+  id          String        @id @default(cuid())
+  clientName  String
+  clientEmail String
+  services    String[]
+  amount      Float
+  status      InvoiceStatus @default(DRAFT)
+  dueDate     DateTime?
+  paidAt      DateTime?
+  pdfUrl      String?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+}
+
+model SiteSettings {
+  id            String   @id @default(cuid())
+  key           String   @unique
+  value         String   @db.Text
+  updatedAt     DateTime @updatedAt
+}
